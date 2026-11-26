@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { listStudents } from "@/lib/crm/db";
 import { sendBulkReminderSms } from "@/lib/crm/sms-agent";
-import { getStructuredStudentSchedule } from "@/lib/crm/student-schedule";
+import { getStructuredStudentSchedule, getStudentClassDates } from "@/lib/crm/student-schedule";
 import { getSupabaseAdmin } from "@/lib/crm/supabase-client";
 import { listWebsiteClasses, type WebsiteClass } from "@/lib/crm/website-classes";
 
@@ -102,7 +102,10 @@ export async function GET(req: NextRequest) {
   const messageType = `class_reminder:${classDate}`;
   const [allStudents, websiteClasses] = await Promise.all([listStudents(), listWebsiteClasses()]);
   const students = allStudents.filter(
-    (student) => student.status === "active" && Boolean(student.parentPhone)
+    (student) =>
+      student.status === "active" &&
+      Boolean(student.parentPhone) &&
+      getStudentClassDates(student).includes(classDate)
   );
 
   const { data: priorLogs, error: logError } = await getSupabaseAdmin()

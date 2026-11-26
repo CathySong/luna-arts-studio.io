@@ -1,6 +1,7 @@
 import type { Student } from "@/lib/crm/types";
 
 const SCHEDULE_PREFIX = "课程与时间：";
+const CLASS_DATES_PREFIX = "上课日期：";
 
 const WEEKDAY_ALIASES: Record<string, string> = {
   "周一": "周一", "星期一": "周一", monday: "周一", mon: "周一",
@@ -55,6 +56,31 @@ export function getStudentSchedule(student: Pick<Student, "notes">): string {
     .find((line) => line.trim().startsWith(SCHEDULE_PREFIX));
 
   return scheduleLine?.trim().slice(SCHEDULE_PREFIX.length).trim() ?? "";
+}
+
+export function getStudentClassDates(student: Pick<Student, "notes">): string[] {
+  const datesLine = student.notes
+    ?.split(/\r?\n/)
+    .find((line) => line.trim().startsWith(CLASS_DATES_PREFIX));
+  if (!datesLine) return [];
+  return Array.from(new Set(
+    datesLine
+      .trim()
+      .slice(CLASS_DATES_PREFIX.length)
+      .split(/[,，；;|\s]+/)
+      .map((date) => date.trim())
+      .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`)))
+  )).sort();
+}
+
+export function setStudentClassDates(notes: string | undefined, dates: string[]): string | undefined {
+  const remaining = (notes ?? "")
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith(CLASS_DATES_PREFIX));
+  const normalized = Array.from(new Set(dates)).sort();
+  if (normalized.length) remaining.push(`${CLASS_DATES_PREFIX}${normalized.join("，")}`);
+  const next = remaining.join("\n").trim();
+  return next || undefined;
 }
 
 export function getStructuredStudentSchedule(

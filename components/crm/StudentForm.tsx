@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { LEAD_SOURCES, type Student } from "@/lib/crm/types";
+import { getStudentClassDates, setStudentClassDates } from "@/lib/crm/student-schedule";
 
 function splitTags(raw: string): string[] {
   return raw
@@ -33,6 +34,12 @@ export default function StudentForm({ student }: Props) {
     const defaultPriceRaw = String(fd.get("defaultPrice") ?? "").trim();
     const source = String(fd.get("source") ?? "").trim() || undefined;
     const sourceCustom = String(fd.get("sourceCustom") ?? "").trim() || undefined;
+    const classDates = splitTags(String(fd.get("classDates") ?? ""));
+
+    if (classDates.some((date) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))) {
+      setError("上课日期必须使用 YYYY-MM-DD 格式。");
+      return;
+    }
 
     const payload = {
       name,
@@ -45,7 +52,10 @@ export default function StudentForm({ student }: Props) {
       status: String(fd.get("status") ?? "active") === "inactive" ? "inactive" as const : "active" as const,
       hobbies: splitTags(String(fd.get("hobbies") ?? "")),
       lovedArts: splitTags(String(fd.get("lovedArts") ?? "")),
-      notes: String(fd.get("notes") ?? "").trim() || undefined,
+      notes: setStudentClassDates(
+        String(fd.get("notes") ?? "").trim() || undefined,
+        classDates
+      ),
       classesTaken:
         classesTakenRaw === "" ? (isEdit ? undefined : 0) : Number(classesTakenRaw) || 0,
       defaultPrice:
@@ -152,6 +162,18 @@ export default function StudentForm({ student }: Props) {
           />
         </label>
       </div>
+
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-gray-darker">具体上课日期（短信仅按这些日期提醒）</span>
+        <textarea
+          name="classDates"
+          rows={3}
+          defaultValue={getStudentClassDates(student ?? { notes: undefined }).join(", ")}
+          placeholder="例如：2026-12-03, 2026-12-10, 2026-12-17"
+          className="rounded-md border border-gray-lighter bg-white px-3 py-2 text-gray-darkest outline-none focus:border-accent-warm"
+        />
+        <span className="text-xs text-gray-dark">格式 YYYY-MM-DD；未填写则不会自动发送上课提醒。</span>
+      </label>
 
       <label className="flex flex-col gap-1 text-sm max-w-xs">
         <span className="text-gray-darker">Status</span>
