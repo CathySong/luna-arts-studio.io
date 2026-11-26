@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 export default function ParentAuthForm({ mode }: { mode: "login" | "register" }) {
@@ -10,6 +10,24 @@ export default function ParentAuthForm({ mode }: { mode: "login" | "register" })
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const errorMessage = new URLSearchParams(window.location.search).get("error");
+    if (errorMessage) setError(errorMessage);
+  }, []);
+
+  async function resendConfirmation() {
+    if (!email) { setError("Enter your email first."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const { error: authError } = await createClient().auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/parent` },
+    });
+    if (authError) setError(authError.message);
+    else setMessage("A new verification email has been sent. Please use the newest link.");
+    setBusy(false);
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -51,6 +69,7 @@ export default function ParentAuthForm({ mode }: { mode: "login" | "register" })
             {error ? <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div> : null}
             {message ? <div className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">{message}</div> : null}
             <button disabled={busy} className="w-full rounded-md bg-accent-warm px-4 py-2.5 text-sm font-medium disabled:opacity-50">{busy ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}</button>
+            {mode === "register" ? <button type="button" disabled={busy} onClick={resendConfirmation} className="w-full rounded-md border border-gray-lighter px-4 py-2.5 text-sm text-gray-darker disabled:opacity-50">Resend verification email</button> : null}
           </form>
           <p className="mt-6 text-center text-sm text-gray-darker">
             {mode === "register" ? "Already registered? " : "Need an account? "}

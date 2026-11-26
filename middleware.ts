@@ -12,6 +12,15 @@ import { updateSession } from "@/utils/supabase/middleware";
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // Supabase may return email confirmation codes to the configured Site URL.
+  // Forward root callbacks to the dedicated exchange route.
+  if (pathname === "/" && req.nextUrl.searchParams.has("code")) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    url.searchParams.set("next", "/parent");
+    return NextResponse.redirect(url);
+  }
+
   if (pathname === "/studio") {
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
