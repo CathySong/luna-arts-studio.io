@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const NAV = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/registrations", label: "Registrations" },
   { href: "/admin/classes", label: "Daily Class" },
   { href: "/admin/website-classes", label: "Website Classes" },
   { href: "/admin/analytics", label: "Analytics" },
@@ -13,7 +14,7 @@ const NAV = [
   { href: "/admin/sessions", label: "Sessions" },
 ];
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({ children, pendingCount = 0 }: { children: React.ReactNode; pendingCount?: number }) {
   const pathname = usePathname();
 
   async function logout() {
@@ -44,7 +45,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     : "text-gray-darker hover:bg-gray-lightest hover:text-gray-darkest"
                 }`}
               >
-                {item.label}
+                {item.label}{item.href === "/admin/registrations" && pendingCount > 0 ? ` (${pendingCount})` : ""}
               </Link>
             );
           })}
