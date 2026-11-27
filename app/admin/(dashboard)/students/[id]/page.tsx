@@ -6,6 +6,7 @@ import StudentForm from "@/components/crm/StudentForm";
 import SyncKnowledgeButton from "@/components/crm/SyncKnowledgeButton";
 import { getStudent, getStudentRecord } from "@/lib/crm/db";
 import { getNotebookLmMode, isNotebookLmConfigured } from "@/lib/crm/notebooklm";
+import { getStructuredStudentSchedule, getStudentClassDates } from "@/lib/crm/student-schedule";
 
 type Props = {
   params: { id: string };
@@ -18,6 +19,8 @@ export default async function AdminStudentDetailPage({ params }: Props) {
   if (!record) notFound();
 
   const { summary } = record;
+  const schedule = getStructuredStudentSchedule(student);
+  const classDates = getStudentClassDates(student);
 
   return (
     <div className="space-y-10">
@@ -52,6 +55,37 @@ export default async function AdminStudentDetailPage({ params }: Props) {
           ) : null}
         </div>
       </div>
+
+      <section className="rounded-xl border border-gray-lighter bg-white p-6 card-shadow">
+        <div className="font-display text-2xl text-gray-darkest">上课安排</div>
+        <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)]">
+          <div>
+            <div className="text-xs font-medium uppercase tracking-widest text-gray-darker">上课时间</div>
+            {schedule.length ? (
+              <div className="mt-2 space-y-1 text-sm text-gray-darkest">
+                {schedule.map((item, index) => (
+                  <div key={`${item.day}-${item.time}-${index}`}>{item.day} {item.time}</div>
+                ))}
+              </div>
+            ) : <p className="mt-2 text-sm text-gray-dark">尚未安排</p>}
+          </div>
+          <div>
+            <div className="text-xs font-medium uppercase tracking-widest text-gray-darker">Session 上课日期</div>
+            {classDates.length ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {classDates.map((date) => (
+                  <span key={date} className="rounded-full border border-gray-lighter bg-white-warm px-3 py-1.5 text-sm text-gray-darkest">
+                    {date}
+                  </span>
+                ))}
+              </div>
+            ) : <p className="mt-2 text-sm text-gray-dark">尚未同步具体日期；自动短信不会发送。</p>}
+          </div>
+        </div>
+        <p className="mt-5 text-xs text-gray-dark">
+          短信 Agent 仅在上述日期的前一天发送，并使用对应的上课时间。
+        </p>
+      </section>
 
       <section className="rounded-xl border border-gray-lighter bg-white p-6 md:p-8 card-shadow">
         <div className="font-display text-2xl text-gray-darkest mb-2">学生档案</div>

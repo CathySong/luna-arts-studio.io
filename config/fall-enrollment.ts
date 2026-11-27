@@ -54,6 +54,21 @@ export const fallEnrollmentConfig = {
       startDisplay: "Nov 12",
       endDisplay: "Feb 4",
       classCount: 10,
+      // One date per teaching week, anchored on Thursday. A student's actual
+      // class date is derived from their weekday, so skipped weeks apply to
+      // every student in the session automatically.
+      anchorWeekDates: [
+        "2026-11-12",
+        "2026-11-19",
+        "2026-12-03",
+        "2026-12-10",
+        "2026-12-17",
+        "2027-01-07",
+        "2027-01-14",
+        "2027-01-21",
+        "2027-01-28",
+        "2027-02-04",
+      ],
       dates: [
         "Nov 12",
         "Nov 19",

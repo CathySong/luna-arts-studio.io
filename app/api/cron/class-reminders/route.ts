@@ -73,6 +73,15 @@ function formatTimeRange(value: string) {
   return sameSuffix ? `${startWithoutSuffix}-${end}` : `${start}-${end}`;
 }
 
+function formatClassDate(date: Date) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  }).format(date);
+}
+
 function findClass(classes: WebsiteClass[], day: string, time: string) {
   const target = parseTimeRange(time);
   if (!target) return undefined;
@@ -98,6 +107,7 @@ export async function GET(req: NextRequest) {
 
   const localTomorrow = new Date(Date.UTC(Number(local.year), Number(local.month) - 1, Number(local.day) + 1));
   const classDate = localTomorrow.toISOString().slice(0, 10);
+  const classDateLabel = formatClassDate(localTomorrow);
   const classDay = CHINESE_WEEKDAYS[localTomorrow.getUTCDay()];
   const messageType = `class_reminder:${classDate}`;
   const [allStudents, websiteClasses] = await Promise.all([listStudents(), listWebsiteClasses()]);
@@ -149,7 +159,7 @@ export async function GET(req: NextRequest) {
     const classDescription = title ? ` has ${title}` : " has class";
     const result = await sendBulkReminderSms(
       studentIds,
-      `Luna Art Studio: Reminder: {{student_name}}${classDescription} tomorrow at ${formatTimeRange(time)}. Reply STOP to opt out.`,
+      `Luna Art Studio: Reminder: {{student_name}}${classDescription} tomorrow, ${classDateLabel}, at ${formatTimeRange(time)}. Reply STOP to opt out.`,
       messageType
     );
     sent += result.sent;
