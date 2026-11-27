@@ -26,7 +26,10 @@ export default async function ParentPortalPage() {
     parentName: student.parent_name == null ? null : String(student.parent_name),
     classDays: (student.class_days as string[] | null) ?? [],
     classTimeSlots: (student.class_time_slots as string[] | null) ?? [],
-    classDates: getStudentClassDates({ notes: student.notes == null ? undefined : String(student.notes) }),
+    classDates: getStudentClassDates({
+      notes: student.notes == null ? undefined : String(student.notes),
+      classDays: (student.class_days as string[] | null) ?? [],
+    }),
     status: String(student.status) === "active" ? "active" as const : "inactive" as const,
     enrollment: await getStudentEnrollment(String(student.id)),
   })));

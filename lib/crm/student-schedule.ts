@@ -1,4 +1,5 @@
 import type { Student } from "@/lib/crm/types";
+import { datesForSessionWeekday, listEnrollmentSessions } from "@/lib/crm/enrollment-sessions";
 
 const SCHEDULE_PREFIX = "课程与时间：";
 const CLASS_DATES_PREFIX = "上课日期：";
@@ -58,18 +59,26 @@ export function getStudentSchedule(student: Pick<Student, "notes">): string {
   return scheduleLine?.trim().slice(SCHEDULE_PREFIX.length).trim() ?? "";
 }
 
-export function getStudentClassDates(student: Pick<Student, "notes">): string[] {
+export function getStudentClassDates(student: Pick<Student, "notes"> & { classDays?: string[] }): string[] {
   const datesLine = student.notes
     ?.split(/\r?\n/)
     .find((line) => line.trim().startsWith(CLASS_DATES_PREFIX));
-  if (!datesLine) return [];
-  return Array.from(new Set(
+  if (datesLine) return Array.from(new Set(
     datesLine
       .trim()
       .slice(CLASS_DATES_PREFIX.length)
       .split(/[,，；;|\s]+/)
       .map((date) => date.trim())
       .filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`)))
+  )).sort();
+
+  // Older active student records predate explicit Session dates. Until they
+  // are edited, derive the shared calendar from their saved class weekday so
+  // profiles and reminder jobs use the same school-wide closure weeks.
+  const session = listEnrollmentSessions()[0];
+  if (!session) return [];
+  return Array.from(new Set(
+    (student.classDays ?? []).flatMap((day) => datesForSessionWeekday(session, normalizeClassDay(day)))
   )).sort();
 }
 
