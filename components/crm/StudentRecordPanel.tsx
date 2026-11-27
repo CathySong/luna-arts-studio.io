@@ -251,7 +251,7 @@ export default function StudentRecordPanel({ studentId, initialDate }: Props) {
         >
           {initialDate ? (
             <div className="rounded-md border border-accent-warm/40 bg-accent-warm/10 px-3 py-2 text-sm text-gray-darkest">
-              正在添加 {initialDate} 的上课记录
+              正在补充 {initialDate} 的课堂资料；这不会把该课程标记为缺课或补课。
             </div>
           ) : null}
           <div className="grid sm:grid-cols-2 gap-3">

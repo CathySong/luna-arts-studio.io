@@ -97,7 +97,7 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
               <div className="mt-2 flex flex-wrap gap-2">
                 {classDates.map((date) => {
                   const attendance = attendanceByDate.get(date);
-                  const missing = date < today && !attendance;
+                  const completedPendingDetails = date < today && !attendance;
                   const href = attendance
                     ? `#attendance-${attendance.id}`
                     : `?classDate=${date}#add-attendance`;
@@ -107,15 +107,15 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
                       href={href}
                       className={`rounded-lg border px-3 py-2 text-sm transition hover:-translate-y-0.5 ${
                         attendance
-                          ? "border-gray-300 bg-gray-200 text-gray-600"
-                          : missing
-                            ? "border-red-300 bg-red-50 text-red-800"
+                          ? "border-gray-400 bg-gray-200 text-gray-700"
+                          : completedPendingDetails
+                            ? "border-gray-300 border-dashed bg-gray-50 text-gray-600"
                             : "border-accent-warm/50 bg-white-warm text-gray-darkest"
                       }`}
                     >
                       <span className="block">{date}</span>
                       <span className="block text-[10px] font-medium uppercase tracking-wide">
-                        {attendance ? "Completed" : missing ? "Missing" : "Scheduled"}
+                        {attendance ? "✓ 已完成 · 有记录" : completedPendingDetails ? "✓ 已完成 · 待补记录" : "待上课"}
                       </span>
                     </Link>
                   );
@@ -125,7 +125,7 @@ export default async function AdminStudentDetailPage({ params, searchParams }: P
           </div>
         </div>
         <p className="mt-5 text-xs text-gray-dark">
-          灰色表示已完成；Missing 表示日期已过但没有上课记录；未来课程保持正常。点击日期可查看或添加当天记录与点评。
+          实心灰色表示已有课堂记录；虚线灰色表示课程已完成、但后台资料待补充；未来课程显示为待上课。点击日期可查看或补充当天记录与点评。
         </p>
       </section>
 
