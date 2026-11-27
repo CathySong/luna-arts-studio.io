@@ -26,7 +26,7 @@ type RecordData = {
   reviews: ReviewEntry[];
 };
 
-type Props = { studentId: string };
+type Props = { studentId: string; initialDate?: string };
 
 const STATUS_LABEL: Record<ClassReview["status"], string> = {
   draft: "草稿",
@@ -36,7 +36,7 @@ const STATUS_LABEL: Record<ClassReview["status"], string> = {
 
 const REVIEW_STATUS_LABEL = STATUS_LABEL;
 
-export default function StudentRecordPanel({ studentId }: Props) {
+export default function StudentRecordPanel({ studentId, initialDate }: Props) {
   const router = useRouter();
   const [data, setData] = useState<RecordData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -237,19 +237,25 @@ export default function StudentRecordPanel({ studentId }: Props) {
       </div>
 
       {/* 上课 Log */}
-      <section className="space-y-4">
+      <section id="class-record" className="scroll-mt-24 space-y-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <h3 className="font-display text-xl text-gray-darkest">上课记录</h3>
           <span className="text-xs text-gray-dark">{attendances.length} 条记录</span>
         </div>
 
         <form
+          id="add-attendance"
           onSubmit={addAttendance}
           encType="multipart/form-data"
-          className="space-y-3 text-sm border border-gray-lighter rounded-lg p-4 bg-gray-lightest/40 max-w-2xl"
+          className="scroll-mt-24 space-y-3 text-sm border border-gray-lighter rounded-lg p-4 bg-gray-lightest/40 max-w-2xl"
         >
+          {initialDate ? (
+            <div className="rounded-md border border-accent-warm/40 bg-accent-warm/10 px-3 py-2 text-sm text-gray-darkest">
+              正在添加 {initialDate} 的上课记录
+            </div>
+          ) : null}
           <div className="grid sm:grid-cols-2 gap-3">
-            <Field label="上课日期" name="date" type="date" defaultValue={today} required />
+            <Field label="上课日期" name="date" type="date" defaultValue={initialDate ?? today} required />
             <Field label="消耗课时" name="lessonsUsed" type="number" min="1" defaultValue="1" />
           </div>
           <Field label="课程主题" name="lessonTheme" placeholder="例如：水彩风景写生" />
@@ -363,7 +369,7 @@ export default function StudentRecordPanel({ studentId }: Props) {
         ) : (
           <ol className="relative border-l border-gray-lighter ml-3 space-y-6">
             {attendances.map((a) => (
-              <li key={a.id} className="ml-6 space-y-3">
+              <li id={`attendance-${a.id}`} key={a.id} className="scroll-mt-24 ml-6 space-y-3">
                 <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full bg-accent-warm border-2 border-white" />
                 <div>
                   <time className="text-xs font-mono text-gray-dark">{a.date}</time>

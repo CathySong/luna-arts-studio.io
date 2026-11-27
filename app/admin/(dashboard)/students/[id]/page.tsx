@@ -11,9 +11,21 @@ import { getStructuredStudentSchedule, getStudentClassDates } from "@/lib/crm/st
 
 type Props = {
   params: { id: string };
+  searchParams?: { classDate?: string };
 };
 
-export default async function AdminStudentDetailPage({ params }: Props) {
+function todayInNewYork() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+export default async function AdminStudentDetailPage({ params, searchParams }: Props) {
   const student = await getStudent(params.id);
   if (!student) notFound();
   const record = await getStudentRecord(params.id);
@@ -22,6 +34,11 @@ export default async function AdminStudentDetailPage({ params }: Props) {
   const { summary } = record;
   const schedule = getStructuredStudentSchedule(student);
   const classDates = getStudentClassDates(student);
+  const today = todayInNewYork();
+  const attendanceByDate = new Map(record.attendances.map((attendance) => [attendance.date, attendance]));
+  const selectedClassDate = /^\d{4}-\d{2}-\d{2}$/.test(searchParams?.classDate ?? "")
+    ? searchParams?.classDate
+    : undefined;
 
   return (
     <div className="space-y-10">
@@ -78,17 +95,37 @@ export default async function AdminStudentDetailPage({ params }: Props) {
             <div className="text-xs font-medium uppercase tracking-widest text-gray-darker">Session 上课日期</div>
             {classDates.length ? (
               <div className="mt-2 flex flex-wrap gap-2">
-                {classDates.map((date) => (
-                  <span key={date} className="rounded-full border border-gray-lighter bg-white-warm px-3 py-1.5 text-sm text-gray-darkest">
-                    {date}
-                  </span>
-                ))}
+                {classDates.map((date) => {
+                  const attendance = attendanceByDate.get(date);
+                  const missing = date < today && !attendance;
+                  const href = attendance
+                    ? `#attendance-${attendance.id}`
+                    : `?classDate=${date}#add-attendance`;
+                  return (
+                    <Link
+                      key={date}
+                      href={href}
+                      className={`rounded-lg border px-3 py-2 text-sm transition hover:-translate-y-0.5 ${
+                        attendance
+                          ? "border-gray-300 bg-gray-200 text-gray-600"
+                          : missing
+                            ? "border-red-300 bg-red-50 text-red-800"
+                            : "border-accent-warm/50 bg-white-warm text-gray-darkest"
+                      }`}
+                    >
+                      <span className="block">{date}</span>
+                      <span className="block text-[10px] font-medium uppercase tracking-wide">
+                        {attendance ? "Completed" : missing ? "Missing" : "Scheduled"}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             ) : <p className="mt-2 text-sm text-gray-dark">尚未同步具体日期；自动短信不会发送。</p>}
           </div>
         </div>
         <p className="mt-5 text-xs text-gray-dark">
-          短信 Agent 仅在上述日期的前一天发送，并使用对应的上课时间。
+          灰色表示已完成；Missing 表示日期已过但没有上课记录；未来课程保持正常。点击日期可查看或添加当天记录与点评。
         </p>
       </section>
 
@@ -97,7 +134,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
         <p className="text-sm text-gray-darker mb-8">
           上课记录、课堂点评与付款 — 该学生的完整学习历程
         </p>
-        <StudentRecordPanel studentId={student.id} />
+        <StudentRecordPanel studentId={student.id} initialDate={selectedClassDate} />
       </section>
 
       {isNotebookLmConfigured() ? (
