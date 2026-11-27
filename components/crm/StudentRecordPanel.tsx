@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
   AttendanceReview,
@@ -45,6 +45,18 @@ export default function StudentRecordPanel({ studentId }: Props) {
   const [busyAttendanceId, setBusyAttendanceId] = useState<string | null>(null);
   const [defaultPrompt, setDefaultPrompt] = useState("");
   const [submittingAttendance, setSubmittingAttendance] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const libraryInputRef = useRef<HTMLInputElement>(null);
+
+  const selectedPreviews = useMemo(
+    () => selectedFiles.map((file) => ({ file, url: URL.createObjectURL(file) })),
+    [selectedFiles]
+  );
+
+  useEffect(() => () => {
+    selectedPreviews.forEach(({ url }) => URL.revokeObjectURL(url));
+  }, [selectedPreviews]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -89,6 +101,8 @@ export default function StudentRecordPanel({ studentId }: Props) {
     setSubmittingAttendance(true);
     const form = e.currentTarget;
     const fd = new FormData(form);
+    fd.delete("files");
+    selectedFiles.forEach((file) => fd.append("files", file, file.name));
     fd.set("generateReview", fd.get("generateReview") ? "true" : "false");
 
     const res = await fetch(`/api/admin/students/${studentId}/attendances`, {
@@ -107,10 +121,23 @@ export default function StudentRecordPanel({ studentId }: Props) {
       alert(`上课记录已保存，但点评生成失败：${json.reviewError}`);
     }
     form.reset();
-    const fileInput = form.querySelector<HTMLInputElement>('input[name="files"]');
-    if (fileInput) fileInput.value = "";
+    setSelectedFiles([]);
     await load();
     router.refresh();
+  }
+
+  function addSelectedFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const incoming = Array.from(files).filter((file) => file.type.startsWith("image/"));
+    setSelectedFiles((current) => {
+      const next = [...current, ...incoming].slice(0, 5);
+      if (current.length + incoming.length > 5) {
+        window.alert("每条上课记录最多上传 5 张照片。");
+      }
+      return next;
+    });
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
+    if (libraryInputRef.current) libraryInputRef.current.value = "";
   }
 
   async function regenerateAttendanceReview(attendanceId: string, customPrompt?: string) {
@@ -241,16 +268,59 @@ export default function StudentRecordPanel({ studentId }: Props) {
               className="mt-1 w-full rounded-md border border-gray-lighter px-3 py-2"
             />
           </label>
-          <label className="block">
-            <span className="text-xs text-gray-darker">课堂作品照片（可多选）</span>
+          <div className="block">
+            <span className="text-xs text-gray-darker">课堂作品照片（最多 5 张）</span>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => cameraInputRef.current?.click()}
+                className="min-h-12 rounded-lg border border-accent-warm bg-accent-warm/10 px-4 py-3 text-left font-medium text-gray-darkest"
+              >
+                📷 打开摄像头拍照
+              </button>
+              <button
+                type="button"
+                onClick={() => libraryInputRef.current?.click()}
+                className="min-h-12 rounded-lg border border-gray-lighter bg-white px-4 py-3 text-left font-medium text-gray-darkest"
+              >
+                🖼️ 从相册或电脑选择
+              </button>
+            </div>
             <input
-              name="files"
+              ref={cameraInputRef}
               type="file"
               accept="image/*"
-              multiple
-              className="mt-1 w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-gray-lighter file:px-3 file:py-1.5"
+              capture="environment"
+              onChange={(event) => addSelectedFiles(event.target.files)}
+              className="sr-only"
             />
-          </label>
+            <input
+              ref={libraryInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              multiple
+              onChange={(event) => addSelectedFiles(event.target.files)}
+              className="sr-only"
+            />
+            {selectedPreviews.length ? (
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {selectedPreviews.map(({ file, url }, index) => (
+                  <div key={`${file.name}-${file.lastModified}-${index}`} className="relative aspect-square overflow-hidden rounded-lg border border-gray-lighter bg-white">
+                    {/* Native preview supports local camera/gallery blobs before upload. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt={`待上传作品 ${index + 1}`} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      aria-label={`移除照片 ${index + 1}`}
+                      onClick={() => setSelectedFiles((files) => files.filter((_, itemIndex) => itemIndex !== index))}
+                      className="absolute right-1 top-1 h-7 w-7 rounded-full bg-black/70 text-white"
+                    >×</button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <p className="mt-2 text-xs text-gray-dark">手机可直接拍照或选择相册；电脑可选择本地图片。支持 JPG、PNG、WebP、GIF。</p>
+          </div>
           <label className="block">
             <span className="text-xs text-gray-darker">
               AI 点评 Prompt（留空用默认；全局模板见{" "}
@@ -276,7 +346,7 @@ export default function StudentRecordPanel({ studentId }: Props) {
               className="rounded border-gray-light"
             />
             <span className="text-sm text-gray-darker">
-              保存后自动生成 AI 课堂点评（结合学生档案与照片）
+              保存后自动识别作品，并结合上课摘要、所学技法与照片生成 AI 点评
             </span>
           </label>
           <button

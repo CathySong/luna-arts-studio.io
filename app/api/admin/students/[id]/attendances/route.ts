@@ -10,6 +10,11 @@ import type { AttendanceInput } from "@/lib/crm/types";
 type Params = { params: { id: string } };
 
 export const runtime = "nodejs";
+export const maxDuration = 300;
+
+const MAX_IMAGES = 5;
+const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
 export async function GET(req: NextRequest, { params }: Params) {
   const denied = await requireAdmin(req);
@@ -90,6 +95,17 @@ async function handleMultipartPost(req: NextRequest, studentId: string) {
   const files: Blob[] = [];
   for (const value of [...fd.getAll("files"), ...fd.getAll("file")]) {
     if (value instanceof Blob && value.size > 0) files.push(value);
+  }
+  if (files.length > MAX_IMAGES) {
+    return NextResponse.json({ error: `最多上传 ${MAX_IMAGES} 张照片` }, { status: 400 });
+  }
+  for (const file of files) {
+    if (!SUPPORTED_IMAGE_TYPES.has(file.type)) {
+      return NextResponse.json({ error: "照片格式仅支持 JPG、PNG、WebP 或 GIF" }, { status: 400 });
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      return NextResponse.json({ error: "每张照片不能超过 12MB" }, { status: 400 });
+    }
   }
 
   const imagePaths = await saveCrmImages(`att-${studentId}`, files);
