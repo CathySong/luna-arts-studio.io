@@ -74,7 +74,7 @@ export default function Footer() {
           <div>
             <p className="font-mono text-[9px] tracking-widest uppercase text-gray-darker mb-5">Visit</p>
             <address className="not-italic space-y-3">
-              <p className="font-body text-sm text-gray-dark font-light">258 King George Rd</p>
+              <p className="font-body text-sm text-gray-dark font-light">258 King George Road, 2nd Floor</p>
               <p className="font-body text-sm text-gray-dark font-light">Warren, NJ 07059, USA</p>
               <p className="font-body text-sm text-gray-dark font-light mt-4">+1 732-718-0639</p>
               <p className="font-body text-sm text-accent-warm font-light">Ninglu1088@gmail.com</p>

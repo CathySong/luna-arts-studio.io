@@ -44,7 +44,6 @@ export function SeoClassPage({ data }: { data: SeoClassPageData }) {
         image: `${baseUrl}${data.image}`,
         provider: { "@id": `${baseUrl}/#organization` },
         audience: { "@type": "EducationalAudience", audienceType: data.ageRange },
-        timeRequired: data.duration,
         teaches: data.teaches,
         inLanguage: "en",
       },

@@ -42,7 +42,7 @@ const organizationJsonLd = {
   image: `${baseUrl}/luna.jpg`,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "258 King George Rd, 2nd Floor",
+    streetAddress: "258 King George Road, 2nd Floor",
     addressLocality: "Warren",
     addressRegion: "NJ",
     postalCode: "07059",
@@ -55,7 +55,7 @@ const organizationJsonLd = {
     "https://www.facebook.com/share/1DdjSBUfwi/?mibextid=wwXIfr",
     "https://pin.it/4xaxAyWaT",
   ],
-  areaServed: ["Warren", "Watchung", "Bridgewater", "Somerset County", "New Jersey"],
+  areaServed: ["Warren", "Watchung", "Basking Ridge", "Bridgewater", "Somerset County", "Morris County", "New Jersey"],
   },
   {
     "@type": "WebSite",

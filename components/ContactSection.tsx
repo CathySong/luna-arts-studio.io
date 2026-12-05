@@ -89,7 +89,7 @@ export default function ContactSection() {
 
             <div className="space-y-6">
               {[
-                { icon: MapPin, label: "Studio", value: "258 King George Rd, Warren, NJ 07059, 2nd Floor: Luna Art Studio" },
+                { icon: MapPin, label: "Studio", value: "258 King George Road, 2nd Floor, Warren, NJ 07059" },
                 { icon: Clock, label: "Hours", value: "Mon–Fri 9AM–8PM · Sat–Sun 10AM–6PM" },
                 { icon: Mail, label: "Email", value: "Ninglu1088@gmail.com" },
                 { icon: Phone, label: "Phone", value: "+1 732-718-0639" },
