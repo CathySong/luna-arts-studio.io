@@ -61,9 +61,8 @@ export default function FallEnrollmentHero() {
                 ❄️ Winter Art Classes 2026
               </span>
               <h1 className="font-display text-5xl md:text-7xl lg:text-8xl font-bold text-gray-900 mb-8 leading-tight">
-                Winter <span className="text-accent-warm">Enrollment</span>
-                <br />
-                <span className="text-gray-700">Now Open</span>
+                Art Classes for Kids, Teens &amp; Adults
+                <br /><span className="text-accent-warm">in Warren, NJ</span>
               </h1>
               <p className="font-body text-2xl md:text-3xl text-gray-700 font-light mb-12 max-w-3xl mx-auto leading-relaxed">
                 {fallEnrollmentConfig.subheadline}

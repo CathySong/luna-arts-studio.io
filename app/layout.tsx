@@ -32,7 +32,10 @@ const baseUrl = siteUrl();
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
-  "@type": "ArtGallery",
+  "@graph": [
+  {
+  "@type": ["ArtSchool", "LocalBusiness"],
+  "@id": `${baseUrl}/#organization`,
   name: "Luna Art Studio",
   url: baseUrl,
   logo: `${baseUrl}/luna.jpg`,
@@ -45,13 +48,43 @@ const organizationJsonLd = {
     postalCode: "07059",
     addressCountry: "US",
   },
+  telephone: "+1-732-718-0639",
+  email: "Ninglu1088@gmail.com",
+  sameAs: [
+    "https://www.instagram.com/lunaart.studio_nj",
+    "https://www.facebook.com/share/1DdjSBUfwi/?mibextid=wwXIfr",
+    "https://pin.it/4xaxAyWaT",
+  ],
+  areaServed: ["Warren", "Watchung", "Bridgewater", "Somerset County", "New Jersey"],
+  },
+  {
+    "@type": "WebSite",
+    "@id": `${baseUrl}/#website`,
+    url: baseUrl,
+    name: "Luna Art Studio",
+    publisher: { "@id": `${baseUrl}/#organization` },
+    inLanguage: "en",
+  },
+  {
+    "@type": "Person",
+    "@id": `${baseUrl}/about#founder`,
+    name: "Ning Lu",
+    jobTitle: "Founder and Art Instructor",
+    image: `${baseUrl}/images/luna-founder.jpg`,
+    url: `${baseUrl}/about`,
+    worksFor: { "@id": `${baseUrl}/#organization` },
+  },
+  ],
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
-  title: "Luna Art Studio — Winter Enrollment Open | Fine Art Classes",
+  title: {
+    default: "Luna Art Studio | Kids Art Classes in Warren, NJ",
+    template: "%s",
+  },
   description:
-    "Winter 2026 enrollment is open at Luna Art Studio in Warren, NJ. Weekly classes with clear age groups. Session 1 starts Sep 10; Session 2 Nov 12. Register now.",
+    "Discover art classes for kids, teens, and adults at Luna Art Studio in Warren, NJ. Explore drawing, painting, digital art, sewing classes, and creative birthday parties.",
   keywords:
     "art studio, winter art classes, creative art, drawing class, sewing, mixed media, Warren NJ, New Jersey, winter enrollment",
   openGraph: {

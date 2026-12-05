@@ -57,10 +57,10 @@ export default function Footer() {
           <div>
             <p className="font-mono text-[9px] tracking-widest uppercase text-gray-darker mb-5">Explore</p>
             <ul className="space-y-3">
-              {["About", "Gallery", "Classes", "Schedule", "Contact"].map((l) => (
+              {["About", "Gallery", "Art Classes", "FAQ", "Contact"].map((l) => (
                 <li key={l}>
                   <a
-                    href={`#${l.toLowerCase()}`}
+                    href={l === "Art Classes" ? "/art-classes" : `/${l.toLowerCase()}`}
                     className="font-body text-sm text-gray-dark hover:text-accent-warm transition-colors font-light"
                   >
                     {l}

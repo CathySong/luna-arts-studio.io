@@ -12,12 +12,12 @@ type NavLink = {
 };
 
 const links: NavLink[] = [
-  { href: "/#about-luna", label: "About Luna", sectionId: "about-luna" },
-  { href: "/#classes", label: "Classes", sectionId: "classes" },
+  { href: "/about", label: "About" },
+  { href: "/art-classes", label: "Art Classes" },
   { href: "/#fall-enrollment", label: "Winter Enrollment", sectionId: "fall-enrollment" },
-  { href: "/sewing", label: "Tailor & Sewing" },
-  { href: "/events", label: "Birthday Parties" },
-  { href: "/#contact", label: "Contact", sectionId: "contact" },
+  { href: "/sewing-classes", label: "Sewing" },
+  { href: "/art-birthday-parties", label: "Parties" },
+  { href: "/contact", label: "Contact" },
 ];
 
 const sectionOrder = ["about-luna", "classes", "fall-enrollment", "contact"];
@@ -78,8 +78,9 @@ export default function Navbar() {
 
   const isLinkActive = (link: NavLink) => {
     if (link.href === "/parent/login") return pathname?.startsWith("/parent");
-    if (link.href === "/sewing") return pathname?.startsWith("/sewing");
-    if (link.href === "/events") return pathname?.startsWith("/events");
+    if (link.href === "/sewing-classes") return pathname?.startsWith("/sewing-classes");
+    if (link.href === "/art-birthday-parties") return pathname?.startsWith("/art-birthday-parties");
+    if (link.href === "/art-classes") return pathname?.startsWith("/art-classes") || pathname?.includes("-art-") || pathname?.includes("drawing-classes") || pathname?.includes("painting-classes");
     if (link.sectionId) {
       return pathname === "/" && activeSection === link.sectionId;
     }

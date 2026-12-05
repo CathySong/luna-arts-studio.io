@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import Link from "next/link";
 import { useInView } from "@/lib/useInView";
 import { fallEnrollmentConfig } from "@/config/fall-enrollment";
 import { useWebsiteSchedule } from "@/lib/useWebsiteSchedule";
@@ -109,6 +110,12 @@ export default function ClassesPreview() {
             >
               View Activity Calendar
             </a>
+            <Link
+              href="/classes"
+              className="px-8 py-3 border border-accent-warm/40 text-accent-warm font-body text-xs tracking-widest uppercase hover:bg-accent-warm hover:text-white transition-all duration-300"
+            >
+              Explore Class Details
+            </Link>
             <a
               href="#fall-enrollment"
               className="px-8 py-3 bg-gray-darkest text-white font-body text-xs tracking-widest uppercase hover:bg-accent-warm transition-all duration-300"
