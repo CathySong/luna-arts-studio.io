@@ -17,6 +17,7 @@ const links: NavLink[] = [
   { href: "/#fall-enrollment", label: "Winter Enrollment", sectionId: "fall-enrollment" },
   { href: "/sewing-classes", label: "Sewing" },
   { href: "/art-birthday-parties", label: "Parties" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -80,6 +81,7 @@ export default function Navbar() {
     if (link.href === "/parent/login") return pathname?.startsWith("/parent");
     if (link.href === "/sewing-classes") return pathname?.startsWith("/sewing-classes");
     if (link.href === "/art-birthday-parties") return pathname?.startsWith("/art-birthday-parties");
+    if (link.href === "/blog") return pathname?.startsWith("/blog");
     if (link.href === "/art-classes") return pathname?.startsWith("/art-classes") || pathname?.includes("-art-") || pathname?.includes("drawing-classes") || pathname?.includes("painting-classes");
     if (link.sectionId) {
       return pathname === "/" && activeSection === link.sectionId;

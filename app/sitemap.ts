@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { siteUrl } from "@/lib/site-url";
+import { blogArticles } from "@/config/blog-articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteUrl();
@@ -13,6 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/art-birthday-parties`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/gallery`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/faq`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.8 },
+    ...blogArticles.map((article) => ({ url: `${baseUrl}/blog/${article.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${baseUrl}/contact`, changeFrequency: "yearly", priority: 0.7 },
     { url: `${baseUrl}/sewing`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/flyer`, changeFrequency: "monthly", priority: 0.6 },
