@@ -15,8 +15,8 @@ export const classTypes = [
     durationLabel: "60 min",
     level: "All Ages",
     color: "#c9a96e",
-    image: "/images/classes/creative.jpg",
-    imageAlt: "Creative class abstract collage in warm studio tones",
+    image: "/images/new-uploads/new-image1.jpg",
+    imageAlt: "Hand-shaped green flower sculpture representing mixed-media creative art at Luna Art Studio",
   },
   {
     id: "drawing" as const,
@@ -30,8 +30,8 @@ export const classTypes = [
     durationLabel: "90 min",
     level: "All Levels",
     color: "#9ba8b0",
-    image: "/images/classes/drawing.jpg",
-    imageAlt: "Drawing class sketch study with graphite line work",
+    image: "/images/artworks/artwork1.jpg",
+    imageAlt: "Detailed graphite lantern still-life drawing by a Luna Art Studio student",
   },
   {
     id: "oil-painting" as const,
@@ -45,8 +45,8 @@ export const classTypes = [
     durationLabel: "90 min",
     level: "All Levels",
     color: "#c4785a",
-    image: "/images/classes/oil-painting.jpg",
-    imageAlt: "Oil painting class canvas with warm layered color fields",
+    image: "/images/artworks/oil-paintings/oil1.jpg",
+    imageAlt: "German shepherd oil portrait demonstrating layered brushwork and color mixing",
   },
   {
     id: "handcraft" as const,
@@ -60,8 +60,8 @@ export const classTypes = [
     durationLabel: "60 min",
     level: "All Ages",
     color: "#7a8c7e",
-    image: "/images/classes/handcraft.jpg",
-    imageAlt: "Handcraft class yarn, needle, and fabric details",
+    image: "/images/new-uploads/new-image4.jpg",
+    imageAlt: "Colorful handmade fabric fox dolls created with sewing and textile craft techniques",
   },
 ] as const;
 
