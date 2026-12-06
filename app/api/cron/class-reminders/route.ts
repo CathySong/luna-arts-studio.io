@@ -11,6 +11,14 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const TIME_ZONE = "America/New_York";
+// Studio closure: no classes Thursday-Saturday, Dec 10-12, 2026.
+// Match the target class date (rather than the cron run date) because reminders
+// are sent the evening before class. Normal reminders resume automatically.
+const CLASS_REMINDER_BLACKOUT_DATES = new Set([
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-12",
+]);
 const CHINESE_WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const ENGLISH_WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -109,6 +117,15 @@ export async function GET(req: NextRequest) {
   const classDate = localTomorrow.toISOString().slice(0, 10);
   const classDateLabel = formatClassDate(localTomorrow);
   const classDay = CHINESE_WEEKDAYS[localTomorrow.getUTCDay()];
+  if (CLASS_REMINDER_BLACKOUT_DATES.has(classDate)) {
+    return NextResponse.json({
+      skipped: true,
+      reason: "Studio closed",
+      classDate,
+      classDay,
+      dryRun,
+    });
+  }
   const messageType = `class_reminder:${classDate}`;
   const [allStudents, websiteClasses] = await Promise.all([listStudents(), listWebsiteClasses()]);
   const students = allStudents.filter(
