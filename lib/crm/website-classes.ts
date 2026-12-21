@@ -15,6 +15,7 @@ export type WebsiteClass = {
 };
 
 const DAY_ORDER = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const RETIRED_CLASS_IDS = new Set(["969d1eca-faa5-41d9-8061-7928bd358d17"]);
 
 function fallbackClasses(): WebsiteClass[] {
   return fallEnrollmentConfig.weeklySchedule.flatMap((day, dayIndex) =>
@@ -74,7 +75,7 @@ export async function listWebsiteClasses(includeInactive = false): Promise<Websi
     if (!includeInactive) return fallbackClasses();
     throw new Error(`listWebsiteClasses: ${error.message}`);
   }
-  const classes = (data ?? []).map((row) => fromRow(row));
+  const classes = (data ?? []).map((row) => fromRow(row)).filter((item) => !RETIRED_CLASS_IDS.has(item.id));
   return includeInactive ? classes : classes.filter((item) => item.active);
 }
 
