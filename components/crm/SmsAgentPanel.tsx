@@ -10,6 +10,7 @@ type Student = {
   parentPhone?: string;
   classDays: string[];
   classTimeSlots: string[];
+  status: "active" | "inactive";
 };
 type Setting = {
   studentId: string;
@@ -78,6 +79,7 @@ export default function SmsAgentPanel() {
             ...row,
             classDays: fresh.classDays,
             classTimeSlots: fresh.classTimeSlots,
+            status: fresh.status,
           } : row;
         }));
       }
@@ -280,7 +282,7 @@ export default function SmsAgentPanel() {
         <table className="min-w-[1260px] w-full text-sm">
           <thead className="bg-white-warm text-left text-xs uppercase tracking-wide text-gray-dark">
             <tr>
-              <th className="px-3 py-3"><input type="checkbox" checked={allEligibleSelected} onChange={(e) => toggleAllEligible(e.target.checked)} aria-label="Select all eligible students" /></th><th className="px-3 py-3">Active</th><th className="px-3 py-3">Student</th><th className="px-3 py-3">Schedule</th><th className="px-3 py-3">Parent</th>
+              <th className="px-3 py-3"><input type="checkbox" checked={allEligibleSelected} onChange={(e) => toggleAllEligible(e.target.checked)} aria-label="Select all eligible students" /></th><th className="px-3 py-3">SMS Enabled</th><th className="px-3 py-3">Student</th><th className="px-3 py-3">Student Status</th><th className="px-3 py-3">Schedule</th><th className="px-3 py-3">Parent</th>
               <th className="px-3 py-3">Phone</th><th className="px-3 py-3">Consent</th><th className="px-3 py-3 min-w-[360px]">Initial message template</th><th className="px-3 py-3">Action</th>
             </tr>
           </thead>
@@ -290,6 +292,7 @@ export default function SmsAgentPanel() {
                 <td className="px-3 py-3"><input type="checkbox" disabled={!row.enabled || row.consentStatus !== "opted_in" || !row.parentPhone} checked={selectedIds.has(row.id)} onChange={(e) => toggleSelected(row.id, e.target.checked)} aria-label={`Select ${row.name} for reminder`} /></td>
                 <td className="px-3 py-3"><input type="checkbox" checked={row.enabled} onChange={(e) => update(row.id, { enabled: e.target.checked })} aria-label={`Enable SMS for ${row.name}`} /></td>
                 <td className="px-3 py-3 font-medium text-gray-darkest">{row.name}</td>
+                <td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${row.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-gray-lightest text-gray-darker"}`}>{row.status === "active" ? "Active" : "Inactive"}</span></td>
                 <td className="px-3 py-3 text-xs text-gray-darker">
                   {row.classDays.map((day, index) => `${day} ${row.classTimeSlots[index] || ""}`.trim()).join("; ") || "—"}
                 </td>

@@ -59,6 +59,12 @@ function coerceStudent(candidate: Partial<StudentInput>): StudentInput {
     classDays: coerceStringArray(candidate.classDays ?? []).map(normalizeClassDay),
     classTimeSlots: coerceStringArray(candidate.classTimeSlots ?? []).map(normalizeClassTimeSlot),
     status: candidate.status === "inactive" ? "inactive" : "active",
+    defaultPrice:
+      typeof candidate.defaultPrice === "number" && Number.isFinite(candidate.defaultPrice)
+        ? candidate.defaultPrice
+        : undefined,
+    source: optionalString(candidate.source),
+    sourceCustom: optionalString(candidate.sourceCustom),
     hobbies: coerceStringArray(candidate.hobbies ?? []),
     lovedArts: coerceStringArray(candidate.lovedArts ?? []),
     notes: optionalString(candidate.notes),

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import StudentStatusSelect from "@/components/crm/StudentStatusSelect";
+import StudentQuickEdit from "@/components/crm/StudentQuickEdit";
 import StudentsAutoRefresh from "@/components/crm/StudentsAutoRefresh";
 import { listStudentsWithEnrollment } from "@/lib/crm/db";
 import { getStructuredStudentSchedule } from "@/lib/crm/student-schedule";
@@ -93,6 +94,9 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
               <div className="mt-3 text-xs text-gray-darker">
                 剩余课时 {summary.remainingLessons} · 已上 {summary.usedLessons} / 总计 {summary.totalLessons}
               </div>
+              <div className="mt-3 overflow-x-auto border-t border-gray-lighter pt-3">
+                <StudentQuickEdit student={s} />
+              </div>
             </div>
           );
         })}
@@ -109,11 +113,8 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
             <tr>
               <th className="px-4 py-3 font-medium">Name</th>
               <th className="px-4 py-3 font-medium">Parent</th>
-              <th className="px-4 py-3 font-medium">周几</th>
-              <th className="px-4 py-3 font-medium">时间段</th>
-              <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 font-medium" colSpan={4}>Quick edit: Status · 周几 · 时间段 · Price</th>
               <th className="px-4 py-3 font-medium">Source</th>
-              <th className="px-4 py-3 font-medium text-right">Price</th>
               <th className="px-4 py-3 font-medium">剩余课时</th>
               <th className="px-4 py-3 font-medium">已上 / 总计</th>
               <th className="px-4 py-3 font-medium w-28"></th>
@@ -129,15 +130,7 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
                     <span className="block text-xs text-gray-dark">{s.parentEmail}</span>
                   ) : null}
                 </td>
-                <td className="px-4 py-3 text-gray-darker text-xs whitespace-nowrap">
-                  {getStructuredStudentSchedule(s).map((item) => item.day).join("；") || "—"}
-                </td>
-                <td className="px-4 py-3 text-gray-darker text-xs whitespace-nowrap">
-                  {getStructuredStudentSchedule(s).map((item) => item.time).join("；") || "—"}
-                </td>
-                <td className="px-4 py-3">
-                  <StudentStatusSelect studentId={s.id} initialStatus={s.status} />
-                </td>
+                <td className="px-4 py-3" colSpan={4}><StudentQuickEdit student={s} /></td>
                 <td className="px-4 py-3 text-gray-darker text-xs">
                   {s.source ? (
                     <span>
@@ -147,9 +140,6 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
                   ) : (
                     <span className="text-gray-dark">—</span>
                   )}
-                </td>
-                <td className="px-4 py-3 text-gray-darkest text-right">
-                  {s.defaultPrice ? `$${s.defaultPrice}` : "—"}
                 </td>
                 <td
                   className={`px-4 py-3 font-medium ${
@@ -173,7 +163,7 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
             ))}
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-8 text-center text-gray-dark">
+                <td colSpan={9} className="px-4 py-8 text-center text-gray-dark">
                   No students yet.
                 </td>
               </tr>

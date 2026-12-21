@@ -4,21 +4,6 @@ import { datesForSessionWeekday, listEnrollmentSessions } from "@/lib/crm/enroll
 const SCHEDULE_PREFIX = "课程与时间：";
 const CLASS_DATES_PREFIX = "上课日期：";
 
-const WEEKDAY_ALIASES: Record<string, string> = {
-  "周一": "周一", "星期一": "周一", monday: "周一", mon: "周一",
-  "周二": "周二", "星期二": "周二", tuesday: "周二", tue: "周二", tues: "周二",
-  "周三": "周三", "星期三": "周三", wednesday: "周三", wed: "周三",
-  "周四": "周四", "星期四": "周四", thursday: "周四", thu: "周四", thur: "周四", thurs: "周四",
-  "周五": "周五", "星期五": "周五", friday: "周五", fri: "周五",
-  "周六": "周六", "星期六": "周六", saturday: "周六", sat: "周六",
-  "周日": "周日", "周天": "周日", "星期日": "周日", "星期天": "周日", sunday: "周日", sun: "周日",
-};
-
-export function normalizeClassDay(value: string): string {
-  const trimmed = value.trim();
-  return WEEKDAY_ALIASES[trimmed.toLowerCase()] ?? trimmed;
-}
-
 function parseTime(value: string, fallbackPeriod?: string): number | undefined {
   const match = value.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
   if (!match) return undefined;
@@ -49,6 +34,21 @@ export function normalizeClassTimeSlot(value: string): string {
   }
   if (start === undefined || end === undefined) return trimmed.replace(/\s+/g, " ");
   return `${formatTime(start)}–${formatTime(end)}`;
+}
+
+const WEEKDAY_ALIASES: Record<string, string> = {
+  "周一": "周一", "星期一": "周一", monday: "周一", mon: "周一",
+  "周二": "周二", "星期二": "周二", tuesday: "周二", tue: "周二", tues: "周二",
+  "周三": "周三", "星期三": "周三", wednesday: "周三", wed: "周三",
+  "周四": "周四", "星期四": "周四", thursday: "周四", thu: "周四", thur: "周四", thurs: "周四",
+  "周五": "周五", "星期五": "周五", friday: "周五", fri: "周五",
+  "周六": "周六", "星期六": "周六", saturday: "周六", sat: "周六",
+  "周日": "周日", "周天": "周日", "星期日": "周日", "星期天": "周日", sunday: "周日", sun: "周日",
+};
+
+export function normalizeClassDay(value: string): string {
+  const trimmed = value.trim();
+  return WEEKDAY_ALIASES[trimmed.toLowerCase()] ?? trimmed;
 }
 
 export function getStudentSchedule(student: Pick<Student, "notes">): string {

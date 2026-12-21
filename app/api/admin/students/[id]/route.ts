@@ -64,6 +64,9 @@ function coercePatch(body: Record<string, unknown>): Record<string, unknown> {
   mapString(body, patch, "parentEmail");
   mapString(body, patch, "parentPhone");
   mapString(body, patch, "notes");
+  mapNullableNumber(body, patch, "defaultPrice");
+  mapNullableString(body, patch, "source");
+  mapNullableString(body, patch, "sourceCustom");
   if (body.status !== undefined) {
     if (body.status !== "active" && body.status !== "inactive") {
       throw new Error("status must be active or inactive");
@@ -101,6 +104,29 @@ function mapNumber(body: Record<string, unknown>, out: Record<string, unknown>, 
     if (!Number.isFinite(num)) throw new Error(`${key} must be numeric`);
     out[key] = num;
   } else throw new Error(`${key} must be numeric`);
+}
+
+function mapNullableNumber(body: Record<string, unknown>, out: Record<string, unknown>, key: string) {
+  if (body[key] === undefined) return;
+  const raw = body[key];
+  if (raw === null || raw === "") {
+    out[key] = undefined;
+    return;
+  }
+  const num = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(num) || num < 0) throw new Error(`${key} must be a non-negative number`);
+  out[key] = num;
+}
+
+function mapNullableString(body: Record<string, unknown>, out: Record<string, unknown>, key: string) {
+  if (body[key] === undefined) return;
+  const raw = body[key];
+  if (raw === null || raw === "") {
+    out[key] = undefined;
+    return;
+  }
+  if (typeof raw !== "string") throw new Error(`${key} must be a string`);
+  out[key] = raw.trim() || undefined;
 }
 
 function stringArray(value: unknown): string[] {
