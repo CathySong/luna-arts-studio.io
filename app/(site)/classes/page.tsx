@@ -244,19 +244,22 @@ export default async function ClassesPage() {
                 </div>
               </div>
             ))}
-          </div>
-          {privateLesson ? (
-            <div className="mt-10 border border-accent-warm/40 bg-white/5 p-7 md:flex md:items-center md:justify-between md:gap-8">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-accent-warm">One-on-one instruction</p>
-                <h3 className="mt-3 font-display text-3xl font-light text-white">{privateLesson.title}</h3>
-                <p className="mt-2 font-body text-lg text-accent-warm">{formatCoursePrice(privateLesson)}</p>
+            {privateLesson ? (
+              <div className="grid gap-4 py-6 md:grid-cols-[10rem_1fr]">
+                <h3 className="font-display text-2xl font-light text-accent-warm">By appointment</h3>
+                <div className="grid gap-3 sm:grid-cols-[1fr_9rem_9rem] sm:items-center">
+                  <div>
+                    <p className="font-body text-white">{privateLesson.title}</p>
+                    <p className="mt-1 text-sm text-white/60">One-on-one instruction · Contact us to schedule</p>
+                  </div>
+                  <Link href="/#contact" className="font-mono text-xs uppercase tracking-wide text-white/75 underline decoration-white/30 underline-offset-4 hover:text-accent-warm">
+                    Schedule
+                  </Link>
+                  <p className="text-sm text-accent-warm sm:text-right"><span className="mr-2 text-white/40 sm:hidden">Price</span>{formatCoursePrice(privateLesson)}</p>
+                </div>
               </div>
-              <Link href="/#contact" className="mt-6 inline-block border border-accent-warm px-7 py-3 font-body text-xs uppercase tracking-widest text-accent-warm hover:bg-accent-warm hover:text-gray-darkest md:mt-0">
-                Schedule a private lesson
-              </Link>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       </section>
 
