@@ -13,8 +13,8 @@ export default function ClassesPreview() {
   const { privateLesson } = fallEnrollmentConfig;
   const weeklySchedule = useWebsiteSchedule();
   const pricing = useCoursePricing();
-  const pricingByKey = new Map(pricing.map((item) => [item.courseKey, item]));
-  const privateLessonPricing = pricingByKey.get("private-lesson");
+  const pricingByKey = new Map(pricing.map((item) => [courseKey(item.title), item]));
+  const privateLessonPricing = pricing.find((item) => item.courseKey === "private-lesson");
 
   return (
     <section id="classes" className="py-32 bg-white relative overflow-hidden">
@@ -67,7 +67,7 @@ export default function ClassesPreview() {
                       {slot.ages ? (
                         <p className="font-body text-sm text-gray-darker mt-0.5">{slot.ages}</p>
                       ) : null}
-                      {pricingByKey.get(courseKey(slot.title))?.price != null ? <p className="font-body text-sm text-accent-warm mt-0.5">{formatCoursePrice(pricingByKey.get(courseKey(slot.title)))}</p> : null}
+                      <p className="font-body text-sm text-accent-warm mt-0.5">{pricingByKey.get(courseKey(slot.title)) ? formatCoursePrice(pricingByKey.get(courseKey(slot.title))) : "$40 per class"}</p>
                     </div>
                     <p className="font-mono text-[11px] tracking-wide uppercase text-gray-dark shrink-0">
                       {slot.time}

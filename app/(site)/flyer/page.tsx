@@ -4,7 +4,7 @@ import { Share2, ArrowLeft } from "lucide-react";
 import { fallEnrollmentConfig } from "@/config/fall-enrollment";
 import { useWebsiteSchedule } from "@/lib/useWebsiteSchedule";
 import { useCoursePricing } from "@/lib/useCoursePricing";
-import { formatCoursePrice } from "@/lib/crm/course-pricing";
+import { courseKey, formatCoursePrice } from "@/lib/crm/course-pricing";
 
 export default function FlyerPage() {
   const { sessions, registrationFormUrl, contact, privateLesson } =
@@ -12,6 +12,7 @@ export default function FlyerPage() {
   const weeklySchedule = useWebsiteSchedule();
   const pricing = useCoursePricing();
   const privateLessonPricing = pricing.find((item) => item.courseKey === "private-lesson");
+  const pricingByTitle = new Map(pricing.map((item) => [courseKey(item.title), item]));
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -92,6 +93,7 @@ export default function FlyerPage() {
                           {slot.ages ? (
                             <p className="font-body text-sm text-gray-600">{slot.ages}</p>
                           ) : null}
+                          <p className="font-body text-sm text-accent-warm">{pricingByTitle.get(courseKey(slot.title)) ? formatCoursePrice(pricingByTitle.get(courseKey(slot.title))) : "$40 per class"}</p>
                         </div>
                         <p className="font-mono text-[11px] tracking-wide uppercase text-gray-600 shrink-0">
                           {slot.time}

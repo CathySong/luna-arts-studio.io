@@ -22,7 +22,8 @@ function fallbackPricing(): CoursePricing[] {
 }
 
 function fromRow(row: Record<string, unknown>): CoursePricing {
-  return { id: String(row.id), courseKey: String(row.course_key), title: String(row.title), price: row.price == null ? undefined : Number(row.price), priceUnit: String(row.price_unit || "per lesson"), publicNote: row.public_note ? String(row.public_note) : undefined, active: row.active !== false, sortOrder: Number(row.sort_order ?? 0) };
+  const isPrivate = String(row.course_key) === "private-lesson";
+  return { id: String(row.id), courseKey: String(row.course_key), title: String(row.title), price: row.price == null ? (isPrivate ? undefined : 40) : Number(row.price), priceUnit: row.price == null && !isPrivate ? "per class" : String(row.price_unit || "per lesson"), publicNote: row.public_note ? String(row.public_note) : undefined, active: row.active !== false, sortOrder: Number(row.sort_order ?? 0) };
 }
 
 export async function listCoursePricing(includeInactive = false): Promise<CoursePricing[]> {

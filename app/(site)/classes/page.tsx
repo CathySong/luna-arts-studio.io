@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { classTypes } from "@/config/classes";
 import { siteUrl } from "@/lib/site-url";
-import { formatCoursePrice, listCoursePricing } from "@/lib/crm/course-pricing";
+import { courseKey, formatCoursePrice, listCoursePricing } from "@/lib/crm/course-pricing";
 import { classesToWeeklySchedule, listWebsiteClasses } from "@/lib/crm/website-classes";
 
 const baseUrl = siteUrl();
@@ -92,6 +92,7 @@ export default async function ClassesPage() {
   const [websiteClasses, pricing] = await Promise.all([listWebsiteClasses(), listCoursePricing()]);
   const weeklySchedule = classesToWeeklySchedule(websiteClasses);
   const privateLesson = pricing.find((item) => item.courseKey === "private-lesson");
+  const pricingByTitle = new Map(pricing.map((item) => [courseKey(item.title), item]));
   return (
     <div className="bg-white pt-20">
       <script
@@ -172,7 +173,7 @@ export default async function ClassesPage() {
                 <div className="space-y-5">
                   {day.slots.map((slot) => (
                     <div key={`${day.day}-${slot.time}`} className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                      <div><p className="font-body text-white">{slot.title}</p><p className="mt-1 text-sm text-white/60">{slot.ages} · {slot.duration}</p></div>
+                      <div><p className="font-body text-white">{slot.title}</p><p className="mt-1 text-sm text-white/60">{slot.ages} · {slot.duration}</p><p className="mt-1 text-sm text-accent-warm">{pricingByTitle.get(courseKey(slot.title)) ? formatCoursePrice(pricingByTitle.get(courseKey(slot.title))) : "$40 per class"}</p></div>
                       <p className="font-mono text-xs uppercase tracking-wide text-white/75">{slot.time}</p>
                     </div>
                   ))}
