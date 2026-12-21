@@ -45,54 +45,114 @@ const faqs = [
   },
 ];
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "CollectionPage",
-      "@id": `${baseUrl}/art-classes#webpage`,
-      url: `${baseUrl}/art-classes`,
-      name: "Art Classes for Kids and Teens in Warren, NJ",
-      description: metadata.description,
-      isPartOf: { "@id": `${baseUrl}/#website` },
-      about: { "@id": `${baseUrl}/#organization` },
-      mainEntity: { "@id": `${baseUrl}/art-classes#course-list` },
-    },
-    {
-      "@type": "ItemList",
-      "@id": `${baseUrl}/art-classes#course-list`,
-      name: "Luna Art Studio course catalog",
-      numberOfItems: classTypes.length,
-      itemListElement: classTypes.map((course, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        url: `${baseUrl}/${course.id === "creative" ? "kids-art-classes" : course.id === "drawing" ? "drawing-classes" : course.id === "oil-painting" ? "painting-classes" : "sewing-classes"}`,
-        name: course.title,
-      })),
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-        { "@type": "ListItem", position: 2, name: "Art Classes", item: `${baseUrl}/art-classes` },
-      ],
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: { "@type": "Answer", text: faq.answer },
-      })),
-    },
-  ],
-};
-
 export default async function ClassesPage() {
   const [websiteClasses, pricing] = await Promise.all([listWebsiteClasses(), listCoursePricing()]);
   const weeklySchedule = classesToWeeklySchedule(websiteClasses);
   const privateLesson = pricing.find((item) => item.courseKey === "private-lesson");
   const pricingByTitle = new Map(pricing.map((item) => [courseKey(item.title), item]));
+  const scheduledCourses = weeklySchedule.flatMap((day) =>
+    day.slots.map((slot) => {
+      const coursePricing = pricingByTitle.get(courseKey(slot.title));
+      const price = coursePricing?.price ?? 40;
+      const unit = coursePricing?.priceUnit ?? "per class";
+
+      return {
+        "@type": "Course",
+        "@id": `${baseUrl}/art-classes#${courseKey(`${day.day}-${slot.title}-${slot.time}`)}`,
+        name: slot.title,
+        description: `${slot.title} for ${slot.ages}. ${slot.duration}.`,
+        provider: { "@id": `${baseUrl}/#organization` },
+        offers: {
+          "@type": "Offer",
+          price,
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: `${baseUrl}/art-classes#weekly-schedule`,
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price,
+            priceCurrency: "USD",
+            unitText: unit,
+          },
+        },
+        hasCourseInstance: {
+          "@type": "CourseInstance",
+          courseMode: "Onsite",
+          location: { "@id": `${baseUrl}/#organization` },
+          courseSchedule: {
+            "@type": "Schedule",
+            repeatFrequency: "P1W",
+            byDay: `https://schema.org/${day.day}`,
+            description: `${day.day}, ${slot.time}`,
+          },
+        },
+      };
+    }),
+  );
+  const privateLessonCourse = privateLesson
+    ? {
+        "@type": "Course",
+        "@id": `${baseUrl}/art-classes#private-lesson`,
+        name: privateLesson.title,
+        description: "One-on-one art instruction scheduled directly with Luna Art Studio.",
+        provider: { "@id": `${baseUrl}/#organization` },
+        offers: {
+          "@type": "Offer",
+          price: privateLesson.price,
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: `${baseUrl}/art-classes#weekly-schedule`,
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: privateLesson.price,
+            priceCurrency: "USD",
+            unitText: privateLesson.priceUnit,
+          },
+        },
+      }
+    : null;
+  const courses = privateLessonCourse ? [...scheduledCourses, privateLessonCourse] : scheduledCourses;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${baseUrl}/art-classes#webpage`,
+        url: `${baseUrl}/art-classes`,
+        name: "Art Classes for Kids and Teens in Warren, NJ",
+        description: metadata.description,
+        isPartOf: { "@id": `${baseUrl}/#website` },
+        about: { "@id": `${baseUrl}/#organization` },
+        mainEntity: { "@id": `${baseUrl}/art-classes#course-list` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${baseUrl}/art-classes#course-list`,
+        name: "Luna Art Studio classes and prices",
+        numberOfItems: courses.length,
+        itemListElement: courses.map((course, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: course,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+          { "@type": "ListItem", position: 2, name: "Art Classes", item: `${baseUrl}/art-classes` },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
+  };
   return (
     <div className="bg-white pt-20">
       <script
@@ -167,14 +227,18 @@ export default async function ClassesPage() {
             <p className="mt-4 font-body font-light leading-relaxed text-white/70">Schedules may change by session. Contact the studio to confirm availability before registering.</p>
           </div>
           <div className="divide-y divide-white/10 border-y border-white/10">
+            <div className="hidden grid-cols-[10rem_1fr_9rem_9rem] gap-4 py-4 font-mono text-[10px] uppercase tracking-widest text-white/50 md:grid">
+              <span>Day</span><span>Class</span><span>Time</span><span className="text-right">Price</span>
+            </div>
             {weeklySchedule.map((day) => (
               <div key={day.day} className="grid gap-4 py-6 md:grid-cols-[10rem_1fr]">
                 <h3 className="font-display text-2xl font-light text-accent-warm">{day.day}</h3>
                 <div className="space-y-5">
                   {day.slots.map((slot) => (
-                    <div key={`${day.day}-${slot.time}`} className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                      <div><p className="font-body text-white">{slot.title}</p><p className="mt-1 text-sm text-white/60">{slot.ages} · {slot.duration}</p><p className="mt-1 text-sm text-accent-warm">{pricingByTitle.get(courseKey(slot.title)) ? formatCoursePrice(pricingByTitle.get(courseKey(slot.title))) : "$40 per class"}</p></div>
-                      <p className="font-mono text-xs uppercase tracking-wide text-white/75">{slot.time}</p>
+                    <div key={`${day.day}-${slot.time}`} className="grid gap-2 sm:grid-cols-[1fr_9rem_9rem] sm:items-baseline">
+                      <div><p className="font-body text-white">{slot.title}</p><p className="mt-1 text-sm text-white/60">{slot.ages} · {slot.duration}</p></div>
+                      <p className="font-mono text-xs uppercase tracking-wide text-white/75"><span className="mr-2 text-white/40 sm:hidden">Time</span>{slot.time}</p>
+                      <p className="text-sm text-accent-warm sm:text-right"><span className="mr-2 text-white/40 sm:hidden">Price</span>{pricingByTitle.get(courseKey(slot.title)) ? formatCoursePrice(pricingByTitle.get(courseKey(slot.title))) : "$40 per class"}</p>
                     </div>
                   ))}
                 </div>
