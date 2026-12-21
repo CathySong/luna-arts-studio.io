@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     question: "Are private art lessons available at Luna Art Studio?",
-    answer: "Yes. Private and one-on-one art lessons are available by appointment for students who prefer individualized instruction. Private lessons are $80 per session. Contact the studio to discuss goals, experience level, and scheduling preferences.",
+    answer: "Yes. Private and one-on-one art lessons are available by appointment for students who prefer individualized instruction. Private lessons are $85 per hour. Contact the studio to discuss goals, experience level, and scheduling preferences.",
     links: [{ href: "/contact", label: "Ask about a private lesson" }],
   },
   {

@@ -17,8 +17,8 @@ export function courseKey(title: string) {
 }
 
 function fallbackPricing(): CoursePricing[] {
-  const privatePrice = Number(fallEnrollmentConfig.privateLesson.note.match(/\$([\d.]+)/)?.[1] ?? 80);
-  return [{ id: "fallback-private-lesson", courseKey: "private-lesson", title: "Private Lesson", price: privatePrice, priceUnit: "per lesson", publicNote: "Please contact us to schedule", active: true, sortOrder: 100 }];
+  const privatePrice = Number(fallEnrollmentConfig.privateLesson.note.match(/\$([\d.]+)/)?.[1] ?? 85);
+  return [{ id: "fallback-private-lesson", courseKey: "private-lesson", title: "Private Lesson", price: privatePrice, priceUnit: "per hour", publicNote: "Please contact us to schedule", active: true, sortOrder: 100 }];
 }
 
 function fromRow(row: Record<string, unknown>): CoursePricing {

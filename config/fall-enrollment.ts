@@ -157,7 +157,7 @@ export const fallEnrollmentConfig = {
 
   privateLesson: {
     title: "Private Lesson",
-    note: "$80 per lesson · Please contact us to schedule",
+    note: "$85/hour · Please contact us to schedule",
   },
 
   contact: {

@@ -85,14 +85,16 @@ export async function createWebsiteClass(input: Omit<WebsiteClass, "id">) {
 }
 
 export async function updateWebsiteClass(id: string, patch: Partial<WebsiteClass>) {
-  const { data, error } = await getSupabaseAdmin().from("website_classes").update(toRow(patch)).eq("id", id).select("*").single();
+  const { data, error } = await getSupabaseAdmin().from("website_classes").update(toRow(patch)).eq("id", id).select("*").maybeSingle();
   if (error) throw new Error(error.message);
+  if (!data) throw new Error("This class no longer exists. Refresh the page and try again.");
   return fromRow(data);
 }
 
 export async function deleteWebsiteClass(id: string) {
-  const { error } = await getSupabaseAdmin().from("website_classes").delete().eq("id", id);
+  const { data, error } = await getSupabaseAdmin().from("website_classes").delete().eq("id", id).select("id").maybeSingle();
   if (error) throw new Error(error.message);
+  if (!data) throw new Error("This class no longer exists. Refresh the page.");
 }
 
 export function classesToWeeklySchedule(classes: WebsiteClass[]): WeeklyDaySchedule[] {

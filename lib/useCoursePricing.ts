@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { fallEnrollmentConfig } from "@/config/fall-enrollment";
 import type { CoursePricing } from "@/lib/crm/course-pricing";
 
-const fallback: CoursePricing[] = [{ id: "fallback-private-lesson", courseKey: "private-lesson", title: fallEnrollmentConfig.privateLesson.title, price: 80, priceUnit: "per lesson", publicNote: "Please contact us to schedule", active: true, sortOrder: 100 }];
+const fallback: CoursePricing[] = [{ id: "fallback-private-lesson", courseKey: "private-lesson", title: fallEnrollmentConfig.privateLesson.title, price: 85, priceUnit: "per hour", publicNote: "Please contact us to schedule", active: true, sortOrder: 100 }];
 
 export function useCoursePricing() {
   const [pricing, setPricing] = useState(fallback);
