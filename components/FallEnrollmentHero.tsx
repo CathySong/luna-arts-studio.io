@@ -9,33 +9,35 @@ export default function FallEnrollmentHero() {
 
   return (
     <section className="relative">
-      {/* Promo banner under navbar — extra top padding so logo/nav stay clear */}
+      {/* Christmas Art Camp banner under navbar */}
       {showBanner && (
         <div className="bg-accent-warm text-white relative mt-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3.5 md:py-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-5 md:py-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-8">
               <div className="flex-1 min-w-0 text-center md:text-left pr-0 md:pr-4">
                 <div className="flex items-center justify-center md:justify-start gap-2.5 mb-1.5">
                   <div className="w-2 h-2 bg-white rounded-full animate-pulse shrink-0" />
                   <span className="font-mono text-[10px] md:text-xs tracking-widest uppercase font-bold">
-                    {fallEnrollmentConfig.seasonLabel}
+                    December 28–30 · Ages 2–12
                   </span>
                 </div>
                 <h3 className="font-display text-lg md:text-xl font-semibold mb-1 leading-snug">
-                  Winter Class Registration Open
+                  Christmas Art Camp Registration Is Open! 🎄
                 </h3>
                 <p className="font-body text-xs md:text-sm font-light opacity-90 leading-relaxed">
-                  Session 1 starts {session1.startDisplay} · Session 2 starts{" "}
-                  {session2.startDisplay} · Limited spots
+                  Celebrate the holiday break with painting, beadwork, soap making, sewing, and festive crafts in a warm, joyful studio setting.
+                </p>
+                <p className="mt-1.5 font-mono text-[10px] md:text-xs tracking-wide text-white/90">
+                  9:00 AM–4:00 PM · $120/day · Single or multiple days welcome · Extended pickup 4:00–5:00 PM +$20
                 </p>
               </div>
 
               <div className="flex items-center justify-center md:justify-end gap-3 shrink-0">
                 <a
-                  href="#fall-enrollment"
+                  href="#contact"
                   className="bg-white text-accent-warm font-mono text-[10px] md:text-xs tracking-widest uppercase font-bold px-5 md:px-6 py-2.5 md:py-3 rounded-full hover:bg-white/90 transition-all duration-300 whitespace-nowrap"
                 >
-                  View Sessions
+                  Reserve a Spot
                 </a>
                 <button
                   onClick={() => setShowBanner(false)}
