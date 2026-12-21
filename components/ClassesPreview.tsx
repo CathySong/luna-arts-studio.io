@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useInView } from "@/lib/useInView";
 import { fallEnrollmentConfig } from "@/config/fall-enrollment";
 import { useWebsiteSchedule } from "@/lib/useWebsiteSchedule";
+import { useCoursePricing } from "@/lib/useCoursePricing";
+import { courseKey, formatCoursePrice } from "@/lib/crm/course-pricing";
 
 export default function ClassesPreview() {
   const titleRef = useRef<HTMLDivElement>(null);
   const titleInView = useInView(titleRef, { threshold: 0.3 });
   const { privateLesson } = fallEnrollmentConfig;
   const weeklySchedule = useWebsiteSchedule();
+  const pricing = useCoursePricing();
+  const pricingByKey = new Map(pricing.map((item) => [item.courseKey, item]));
+  const privateLessonPricing = pricingByKey.get("private-lesson");
 
   return (
     <section id="classes" className="py-32 bg-white relative overflow-hidden">
@@ -62,6 +67,7 @@ export default function ClassesPreview() {
                       {slot.ages ? (
                         <p className="font-body text-sm text-gray-darker mt-0.5">{slot.ages}</p>
                       ) : null}
+                      {pricingByKey.get(courseKey(slot.title))?.price != null ? <p className="font-body text-sm text-accent-warm mt-0.5">{formatCoursePrice(pricingByKey.get(courseKey(slot.title)))}</p> : null}
                     </div>
                     <p className="font-mono text-[11px] tracking-wide uppercase text-gray-dark shrink-0">
                       {slot.time}
@@ -78,9 +84,9 @@ export default function ClassesPreview() {
             <div className="lg:col-span-10 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <p className="font-display text-lg text-gray-darkest font-light">
-                  {privateLesson.title}
+                  {privateLessonPricing?.title || privateLesson.title}
                 </p>
-                <p className="font-body text-sm text-gray-darker mt-0.5">{privateLesson.note}</p>
+                <p className="font-body text-sm text-gray-darker mt-0.5">{formatCoursePrice(privateLessonPricing)}</p>
               </div>
               <a
                 href="#contact"
