@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { classTypes } from "@/config/classes";
-import { fallEnrollmentConfig } from "@/config/fall-enrollment";
 import { siteUrl } from "@/lib/site-url";
+import { formatCoursePrice, listCoursePricing } from "@/lib/crm/course-pricing";
+import { classesToWeeklySchedule, listWebsiteClasses } from "@/lib/crm/website-classes";
 
 const baseUrl = siteUrl();
 
@@ -87,7 +88,10 @@ const jsonLd = {
   ],
 };
 
-export default function ClassesPage() {
+export default async function ClassesPage() {
+  const [websiteClasses, pricing] = await Promise.all([listWebsiteClasses(), listCoursePricing()]);
+  const weeklySchedule = classesToWeeklySchedule(websiteClasses);
+  const privateLesson = pricing.find((item) => item.courseKey === "private-lesson");
   return (
     <div className="bg-white pt-20">
       <script
@@ -162,7 +166,7 @@ export default function ClassesPage() {
             <p className="mt-4 font-body font-light leading-relaxed text-white/70">Schedules may change by session. Contact the studio to confirm availability before registering.</p>
           </div>
           <div className="divide-y divide-white/10 border-y border-white/10">
-            {fallEnrollmentConfig.weeklySchedule.map((day) => (
+            {weeklySchedule.map((day) => (
               <div key={day.day} className="grid gap-4 py-6 md:grid-cols-[10rem_1fr]">
                 <h3 className="font-display text-2xl font-light text-accent-warm">{day.day}</h3>
                 <div className="space-y-5">
@@ -176,6 +180,18 @@ export default function ClassesPage() {
               </div>
             ))}
           </div>
+          {privateLesson ? (
+            <div className="mt-10 border border-accent-warm/40 bg-white/5 p-7 md:flex md:items-center md:justify-between md:gap-8">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-accent-warm">One-on-one instruction</p>
+                <h3 className="mt-3 font-display text-3xl font-light text-white">{privateLesson.title}</h3>
+                <p className="mt-2 font-body text-lg text-accent-warm">{formatCoursePrice(privateLesson)}</p>
+              </div>
+              <Link href="/#contact" className="mt-6 inline-block border border-accent-warm px-7 py-3 font-body text-xs uppercase tracking-widest text-accent-warm hover:bg-accent-warm hover:text-gray-darkest md:mt-0">
+                Schedule a private lesson
+              </Link>
+            </div>
+          ) : null}
         </div>
       </section>
 
